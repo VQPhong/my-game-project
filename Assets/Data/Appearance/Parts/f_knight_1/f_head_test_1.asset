@@ -10,7 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40323300d14541c449cb9908a9ff97ce, type: 3}
-  m_Name: UnitLook1
-  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Units.UnitLookSO
-  displayName: Skin 1
-  material: {fileID: 2100000, guid: 41680dad0f0243748b4e228f49a2e3c4, type: 2}
+  m_Name: f_head_test_1
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Units.Appearance.UnitPartSO
+  displayName: f_head_1
+  slot: 0
+  sourceRenderer: {fileID: -9114889020240603615, guid: 8af3368b4c248e546bc8a812eba355ba, type: 3}
+  material: {fileID: 2100000, guid: cee2330740be27b4baaf0e6e09be5d38, type: 2}

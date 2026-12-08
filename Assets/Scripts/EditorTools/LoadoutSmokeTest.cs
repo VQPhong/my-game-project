@@ -3,7 +3,7 @@ using Assets.Scripts.Items;
 using Assets.Scripts.Loadouts;
 using Assets.Scripts.Soldiers;
 using Assets.Scripts.Traits;
-using Assets.Scripts.Units;
+using Assets.Scripts.Units.Appearance;
 using Assets.Scripts.Weapons;
 using System.Collections.Generic;
 using System.Linq;
@@ -92,11 +92,12 @@ namespace Assets.Scripts.EditorTools
 
             Check(loadout.Soldier == soldier, "Soldier is the one passed in");
             Check(loadout.Weapon == soldier.DefaultWeapon, "new loadout copies DefaultWeapon");
-            Check(loadout.Look == soldier.DefaultLook, "new loadout copies DefaultLook");
+            Check(loadout.Body == soldier.Body, "Body is the soldier's body");
+            Check(loadout.PartOverrides.All(p => p == null), "new loadout has no part overrides");
             Check(loadout.Item == soldier.DefaultItem, "new loadout copies DefaultItem");
 
             TestWeapon(loadout, options);
-            TestLook(loadout, options);
+            TestParts(loadout, options);
             TestItem(loadout, options);
             TestResetToDefaults(loadout, soldier, options);
             TestTraits(loadout, options);
@@ -118,20 +119,39 @@ namespace Assets.Scripts.EditorTools
             Check(!loadout.TrySetWeapon(null) && loadout.Weapon == before, "TrySetWeapon(null) fails, weapon unchanged");
         }
 
-        private static void TestLook(SoldierLoadout loadout, LoadoutOptionsSO options)
+        private static void TestParts(SoldierLoadout loadout, LoadoutOptionsSO options)
         {
-            UnitLookSO other = options.AvailableLooks.FirstOrDefault(l => l != null && l != loadout.Look);
-            if (other == null)
-                Skip("TrySetLook(in pool) - options need a second look");
-            else
-                Check(loadout.TrySetLook(other) && loadout.Look == other, "TrySetLook(in pool) succeeds");
+            UnitPartSO inPool = options.AvailableParts.FirstOrDefault(p => p != null);
+            if (inPool == null)
+            {
+                Skip("TrySetPart / ClearPart - options have no parts");
+                return;
+            }
 
-            UnitLookSO before = loadout.Look;
+            UnitPartSlot slot = inPool.Slot;
 
-            UnitLookSO notInPool = CreateTemp<UnitLookSO>("Temp_Look");
-            Check(!loadout.TrySetLook(notInPool) && loadout.Look == before, "TrySetLook(not in pool) fails, look unchanged");
+            Check(loadout.TrySetPart(inPool) && loadout.GetPartOverride(slot) == inPool,
+                "TrySetPart(in pool) succeeds and lands in part.Slot");
+            Check(loadout.GetEffectivePart(slot) == inPool, "GetEffectivePart returns the override");
 
-            Check(!loadout.TrySetLook(null) && loadout.Look == before, "TrySetLook(null) fails, look unchanged");
+            // Other slots must stay untouched
+            bool othersEmpty = ((UnitPartSlot[])System.Enum.GetValues(typeof(UnitPartSlot)))
+                .Where(s => s != slot)
+                .All(s => loadout.GetPartOverride(s) == null);
+            Check(othersEmpty, "TrySetPart only changes its own slot");
+
+            UnitPartSO notInPool = CreateTemp<UnitPartSO>("Temp_Part");
+            Check(!loadout.TrySetPart(notInPool) && loadout.GetPartOverride(slot) == inPool,
+                "TrySetPart(not in pool) fails, slot unchanged");
+
+            Check(!loadout.TrySetPart(null) && loadout.GetPartOverride(slot) == inPool,
+                "TrySetPart(null) fails, slot unchanged");
+
+            loadout.ClearPart(slot);
+            Check(loadout.GetPartOverride(slot) == null, "ClearPart removes the override");
+
+            UnitPartSO expectedDefault = loadout.Body != null ? loadout.Body.GetDefault(slot) : null;
+            Check(loadout.GetEffectivePart(slot) == expectedDefault, "after ClearPart, GetEffectivePart falls back to body default");
         }
 
         private static void TestItem(SoldierLoadout loadout, LoadoutOptionsSO options)
@@ -157,12 +177,16 @@ namespace Assets.Scripts.EditorTools
             if (other != null)
                 loadout.TrySetWeapon(other);
 
+            UnitPartSO part = options.AvailableParts.FirstOrDefault(p => p != null);
+            if (part != null)
+                loadout.TrySetPart(part);
+
             loadout.ResetToDefaults();
 
             Check(loadout.Weapon == soldier.DefaultWeapon
-                  && loadout.Look == soldier.DefaultLook
+                  && loadout.PartOverrides.All(p => p == null)
                   && loadout.Item == soldier.DefaultItem,
-                "ResetToDefaults restores weapon, look and item");
+                "ResetToDefaults restores weapon and item, clears part overrides");
         }
 
         private static void TestTraits(SoldierLoadout loadout, LoadoutOptionsSO options)
@@ -275,8 +299,8 @@ namespace Assets.Scripts.EditorTools
             bool sameOrder = squad.Members.Select(m => m.Soldier).SequenceEqual(expected);
             Check(sameOrder, "CreateDefault keeps roster order");
 
-            bool allDefaults = squad.Members.All(m => m.Weapon == m.Soldier.DefaultWeapon && m.Look == m.Soldier.DefaultLook);
-            Check(allDefaults, "CreateDefault members start with default weapon and look");
+            bool allDefaults = squad.Members.All(m => m.Weapon == m.Soldier.DefaultWeapon && m.PartOverrides.All(p => p == null));
+            Check(allDefaults, "CreateDefault members start with default weapon and no part overrides");
         }
 
         // ---------- Helpers ----------
@@ -310,7 +334,7 @@ namespace Assets.Scripts.EditorTools
         private static string Describe(SoldierSO soldier)
         {
             string traits = string.Join(",", soldier.InnateTraits.Select(t => t != null ? t.name : "null"));
-            return $"{Name(soldier.DefaultWeapon)}|{Name(soldier.DefaultLook)}|{Name(soldier.DefaultItem)}|{traits}";
+            return $"{Name(soldier.DefaultWeapon)}|{Name(soldier.Body)}|{Name(soldier.DefaultItem)}|{traits}";
         }
 
         private static string Name(Object asset) => asset != null ? asset.name : "null";

@@ -2,6 +2,7 @@ using Assets.Scripts.ActionEconomies;
 using Assets.Scripts.Actions;
 using Assets.Scripts.Grids;
 using Assets.Scripts.Squads;
+using Assets.Scripts.Units.Appearance;
 using Assets.Scripts.Weapons;
 using System;
 using System.Collections.Generic;
@@ -22,7 +23,6 @@ namespace Assets.Scripts.Units
         [Tooltip("Weapon for hand-placed units. Spawned units may override it via Configure / EquipWeapon")]
         [SerializeField] private WeaponSO weaponData;
         [SerializeField] private Transform weaponSocket;
-        [SerializeField] private Renderer bodyRenderer;
 
 
         private List<ResourceTypeSO> resourceTypes;
@@ -32,11 +32,13 @@ namespace Assets.Scripts.Units
         private BaseAction[] baseActionArray;
         private DamageInfo lastDamageInfo;
         private Weapon weapon;
+        private UnitAppearance appearance;
 
 
         private void Awake()
         {
             healthSystem = GetComponent<HealthSystem>();
+            appearance = GetComponent<UnitAppearance>();
 
             EquipWeapon(weaponData);
 
@@ -133,6 +135,8 @@ namespace Assets.Scripts.Units
 
         public Weapon GetWeapon() => weapon;
 
+        public UnitAppearance Appearance => appearance;
+
         private void InitializeResources(List<ResourceAllotment> allotments)
         {
             resourceTypes = allotments.ConvertAll(a => a.resourceType);
@@ -219,20 +223,5 @@ namespace Assets.Scripts.Units
             weapon.SetData(data);
             weapon.AttachTo(weaponSocket);
         }
-
-        public void ApplyLook(UnitLookSO look)
-        {
-            if (look == null)
-                return;
-
-            if (bodyRenderer == null)
-            {
-                Debug.LogWarning($"{name}: bodyRenderer is not assigned", this);
-                return;
-            }
-
-            bodyRenderer.sharedMaterial = look.Material;
-        }
-
     }
 }

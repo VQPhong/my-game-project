@@ -18,3 +18,4 @@ MonoBehaviour:
   defaultWeapon: {fileID: 11400000, guid: 26c92560491d2cc4ebf28acf76106f42, type: 2}
   defaultLook: {fileID: 11400000, guid: a378916bb8aad73479297b2f89d2b2d6, type: 2}
   defaultItem: {fileID: 0}
+  body: {fileID: 11400000, guid: 5f8815007ea7f1c49913ffc81daf8715, type: 2}

@@ -92,8 +92,8 @@ namespace Assets.Scripts.EditorTools
             if (soldier.DefaultWeapon == null)
                 Warn($"{soldier.name}: DefaultWeapon is not assigned", soldier);
 
-            if (soldier.DefaultLook == null)
-                Warn($"{soldier.name}: DefaultLook is not assigned", soldier);
+            if (soldier.Body == null)
+                Warn($"{soldier.name}: Body is not assigned", soldier);
 
             if (soldier.InnateTraits.Contains(null))
                 Warn($"{soldier.name}: InnateTraits contains an empty slot", soldier);
@@ -106,9 +106,6 @@ namespace Assets.Scripts.EditorTools
             if (soldier.DefaultWeapon != null && !options.AvailableWeapons.Contains(soldier.DefaultWeapon))
                 Warn($"{soldier.name}: DefaultWeapon '{soldier.DefaultWeapon.name}' is not in {options.name}.AvailableWeapons", soldier);
 
-            if (soldier.DefaultLook != null && !options.AvailableLooks.Contains(soldier.DefaultLook))
-                Warn($"{soldier.name}: DefaultLook '{soldier.DefaultLook.name}' is not in {options.name}.AvailableLooks", soldier);
-
             if (soldier.DefaultItem != null && !options.AvailableItems.Contains(soldier.DefaultItem))
                 Warn($"{soldier.name}: DefaultItem '{soldier.DefaultItem.name}' is not in {options.name}.AvailableItems", soldier);
         }
@@ -118,8 +115,8 @@ namespace Assets.Scripts.EditorTools
             if (options.AvailableWeapons.Count == 0)
                 Warn("AvailableWeapons is empty", options);
 
-            if (options.AvailableLooks.Count == 0)
-                Warn("AvailableLooks is empty", options);
+            if (options.AvailableParts.Count == 0)
+                Warn("AvailableParts is empty", options);
 
             foreach (WeaponSO weapon in options.AvailableWeapons)
             {
@@ -139,15 +136,15 @@ namespace Assets.Scripts.EditorTools
                     Warn($"{weapon.name}: damage min ({weapon.Damage.min}) > max ({weapon.Damage.max})", weapon);
             }
 
-            if (options.AvailableLooks.Contains(null))
-                Warn("AvailableLooks contains an empty slot", options);
+            if (options.AvailableParts.Contains(null))
+                Warn("AvailableParts contains an empty slot", options);
 
             if (options.AvailableItems.Contains(null))
                 Warn("AvailableItems contains an empty slot", options);
 
             // Display names must be unique within each pool, otherwise UI entries look identical
             WarnDuplicateNames(options.AvailableWeapons, w => w.WeaponName, "AvailableWeapons", options);
-            WarnDuplicateNames(options.AvailableLooks, l => l.DisplayName, "AvailableLooks", options);
+            WarnDuplicateNames(options.AvailableParts, p => p.DisplayName, "AvailableParts", options);
             WarnDuplicateNames(options.AvailableItems, i => i.DisplayName, "AvailableItems", options);
         }
 

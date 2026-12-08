@@ -82,7 +82,7 @@ namespace Assets.Scripts.Squads
 
         /// <summary>
         /// Spawns a soldier with the player's choices: unit config from the SoldierSO,
-        /// weapon and look from the loadout.
+        /// weapon and appearance (body + part overrides) from the loadout.
         /// </summary>
         public bool TrySpawnSoldier(SoldierLoadout loadout, GridPosition gridPosition, out Unit unit)
         {
@@ -101,7 +101,12 @@ namespace Assets.Scripts.Squads
             if (!TrySpawnUnit(config, gridPosition, loadout.Weapon, out unit))
                 return false;
 
-            unit.ApplyLook(loadout.Look);
+            // Body defaults first, then the loadout's per-slot overrides (null = keep body default)
+            if (unit.Appearance != null)
+                unit.Appearance.Apply(loadout.Body, loadout.PartOverrides);
+            else
+                Debug.LogWarning($"{name}: {unit.name} has no UnitAppearance, appearance not applied", unit);
+
             unit.name = loadout.Soldier.DisplayName;
 
             // TODO(phase 5): apply loadout.GetAllTraits() to the unit

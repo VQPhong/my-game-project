@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a130e0648d56e24bb089721ee3b521c, type: 3}
+  m_Name: f_knight_1_Body_Knight_Mat_Red
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Units.Appearance.UnitBodySO
+  displayName: f_knight_1 (Knight_Mat_Red)
+  head: {fileID: 11400000, guid: 09811dabe3f0e9d40bac9be8bb31dbb8, type: 2}
+  upperTorso: {fileID: 11400000, guid: cf3584be8bc04d140bfffe33e4664fa1, type: 2}
+  lowerTorso: {fileID: 11400000, guid: 243fafc22796b2949b8367b9d42aaf05, type: 2}
+  armLeft: {fileID: 11400000, guid: caaf06c2e17fc74489f258a19cf38acf, type: 2}
+  armRight: {fileID: 11400000, guid: 0ebe59010652d0e4cabc2853e953d6f3, type: 2}

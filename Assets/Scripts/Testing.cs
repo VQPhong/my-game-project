@@ -4,6 +4,7 @@ using Assets.Scripts.Loadouts;
 using Assets.Scripts.Soldiers;
 using Assets.Scripts.Squads;
 using Assets.Scripts.Units;
+using Assets.Scripts.Units.Appearance;
 using Assets.Scripts.Weapons;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,7 +31,7 @@ namespace Assets.Scripts
 
         /// <summary>
         /// TEMP: spawns the default squad at the deploy points, with each soldier's loadout
-        /// changed away from its defaults, to check that weapon / look / item are applied.
+        /// changed away from its defaults, to check that weapon / parts / item are applied.
         /// </summary>
         private void SpawnTestSquad()
         {
@@ -68,21 +69,24 @@ namespace Assets.Scripts
 
                 Debug.Log($"[Testing] {i}: {loadout.Soldier.DisplayName} | " +
                           $"weapon {Name(loadout.Weapon)} (range {(loadout.Weapon != null ? loadout.Weapon.Range : 0)}) | " +
-                          $"look {Name(loadout.Look)} | item {Name(loadout.Item)} | " +
+                          $"body {Name(loadout.Body)} | parts {DescribeParts(loadout)} | item {Name(loadout.Item)} | " +
                           (spawned ? $"spawned at {gridPosition}" : $"FAILED at {gridPosition} (outside grid or occupied?)"),
                           spawned ? unit : (Object)deployPoints[i]);
             }
         }
 
         /// <summary>
-        /// Gives each soldier a different weapon / look / item than its default,
+        /// Gives each soldier a different weapon / parts / item than its default,
         /// cycling through the option pools so all entries get used.
         /// </summary>
         private void ChangeLoadouts(SquadLoadout squad)
         {
             List<WeaponSO> weapons = options.AvailableWeapons.Where(w => w != null).ToList();
-            List<UnitLookSO> looks = options.AvailableLooks.Where(l => l != null).ToList();
             List<ItemSO> items = options.AvailableItems.Where(it => it != null).ToList();
+
+            UnitPartSlot[] slots = (UnitPartSlot[])System.Enum.GetValues(typeof(UnitPartSlot));
+            Dictionary<UnitPartSlot, List<UnitPartSO>> partsBySlot =
+                slots.ToDictionary(s => s, s => options.GetAvailableParts(s).ToList());
 
             for (int i = 0; i < squad.Members.Count; i++)
             {
@@ -92,13 +96,29 @@ namespace Assets.Scripts
                 if (weapons.Count > 0)
                     LogIfRejected(loadout.TrySetWeapon(weapons[(i + 1) % weapons.Count]), loadout, "weapon");
 
-                if (looks.Count > 0)
-                    LogIfRejected(loadout.TrySetLook(looks[(i + 1) % looks.Count]), loadout, "look");
+                // Offset by slot index too, so one soldier mixes colors across slots (per-part color, D3)
+                foreach (UnitPartSlot slot in slots)
+                {
+                    List<UnitPartSO> parts = partsBySlot[slot];
+                    if (parts.Count > 0)
+                        LogIfRejected(loadout.TrySetPart(parts[(i + (int)slot) % parts.Count]), loadout, $"part {slot}");
+                }
 
                 // One item per soldier while items last, the rest go without
                 ItemSO item = i < items.Count ? items[i] : null;
                 LogIfRejected(loadout.TrySetItem(item), loadout, "item");
             }
+        }
+
+        /// <summary>Effective part per slot, marking overrides with '*'.</summary>
+        private static string DescribeParts(SoldierLoadout loadout)
+        {
+            UnitPartSlot[] slots = (UnitPartSlot[])System.Enum.GetValues(typeof(UnitPartSlot));
+            return string.Join(", ", slots.Select(s =>
+            {
+                bool overridden = loadout.GetPartOverride(s) != null;
+                return $"{s}={Name(loadout.GetEffectivePart(s))}{(overridden ? "*" : "")}";
+            }));
         }
 
         private void LogIfRejected(bool accepted, SoldierLoadout loadout, string slot)

@@ -1,7 +1,7 @@
 using Assets.Scripts.Items;
 using Assets.Scripts.Squads;
 using Assets.Scripts.Traits;
-using Assets.Scripts.Units;
+using Assets.Scripts.Units.Appearance;
 using Assets.Scripts.Weapons;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,18 +25,18 @@ namespace Assets.Scripts.Soldiers
         [Tooltip("Weapon held by default")]
         [SerializeField] private WeaponSO defaultWeapon;
 
-        [Tooltip("Look applied by default")]
-        [SerializeField] private UnitLookSO defaultLook;
-
         [Tooltip("Item held by default. Leave empty if none")]
         [SerializeField] private ItemSO defaultItem;
+
+        [Tooltip("Default appearance. Overriden by loadout slots")]
+        [SerializeField] private UnitBodySO body;
 
         public string DisplayName => displayName;
         public UnitConfigSO UnitConfig => unitConfig;
         public IReadOnlyList<TraitEffectSO> InnateTraits => innateTraits;
         public WeaponSO DefaultWeapon => defaultWeapon;
-        public UnitLookSO DefaultLook => defaultLook;
         public ItemSO DefaultItem => defaultItem;
+        public UnitBodySO Body => body;
 
         private void OnValidate()
         {
@@ -48,6 +48,9 @@ namespace Assets.Scripts.Soldiers
 
             if (innateTraits.Contains(null))
                 Debug.LogWarning($"{name}: innateTraits contains an empty slot", this);
+
+            if (body == null)
+                Debug.LogWarning($"{name}: body is not assigned", this);
         }
     }
 }

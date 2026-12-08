@@ -16,9 +16,18 @@ MonoBehaviour:
   availableWeapons:
   - {fileID: 11400000, guid: 26c92560491d2cc4ebf28acf76106f42, type: 2}
   - {fileID: 11400000, guid: 43545ffbb3a56834f850debf02ba4250, type: 2}
-  availableLooks:
-  - {fileID: 11400000, guid: 4018c7e5ae1044e4fa417751b49402de, type: 2}
-  - {fileID: 11400000, guid: a378916bb8aad73479297b2f89d2b2d6, type: 2}
   availableItems:
   - {fileID: 11400000, guid: ebcea0a54fcdbfe4b88906093222fafb, type: 2}
   - {fileID: 11400000, guid: 52e0d3550733f1e4382fb7d3f1bc39df, type: 2}
+  availableParts:
+  - {fileID: 11400000, guid: b7a3401dd41991240a503918e912b3f3, type: 2}
+  - {fileID: 11400000, guid: caaf06c2e17fc74489f258a19cf38acf, type: 2}
+  - {fileID: 11400000, guid: 5a9acb0729b67c149abab240be4c56a9, type: 2}
+  - {fileID: 11400000, guid: 0ebe59010652d0e4cabc2853e953d6f3, type: 2}
+  - {fileID: 11400000, guid: 277ed0191f2080d498951d10224b8b85, type: 2}
+  - {fileID: 11400000, guid: 09811dabe3f0e9d40bac9be8bb31dbb8, type: 2}
+  - {fileID: 11400000, guid: b1c2b02468ec5e147b1953f871f826e6, type: 2}
+  - {fileID: 11400000, guid: 243fafc22796b2949b8367b9d42aaf05, type: 2}
+  - {fileID: 11400000, guid: 93bf12e9c2373504bbdf254e7aea8bf0, type: 2}
+  - {fileID: 11400000, guid: cf3584be8bc04d140bfffe33e4664fa1, type: 2}
+  - {fileID: 11400000, guid: cf3584be8bc04d140bfffe33e4664fa1, type: 2}
